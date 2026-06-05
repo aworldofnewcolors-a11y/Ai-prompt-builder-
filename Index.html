@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniPrompt Engine | Pro AI Prompt Architect</title>
+    <style>
+        :root {
+            --bg-main: #0B0B0E;
+            --bg-card: #141419;
+            --bg-input: #1D1D24;
+            --accent: #00FF87;
+            --accent-hover: #00E575;
+            --text-main: #F4F4F6;
+            --text-muted: #8E8E9F;
+            --border: #2C2C35;
+        }
+
+        body {
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .layout-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .layout-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                position: static !important;
+            }
+        }
+
+        header {
+            grid-column: 1 / -1;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(135deg, #FFF 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.05em;
+        }
+
+        .tagline {
+            color: var(--text-muted);
+            margin: 0.5rem 0 0 0;
+            font-size: 1rem;
+        }
+
+        .main-builder {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            padding: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+        }
+
+        .chip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 8px;
+        }
+
+        .chip {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chip:hover {
+            border-color: var(--text-muted);
+            background-color: #24242D;
+        }
+
+        .chip.active {
+            background-color: rgba(0, 255, 135, 0.1);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .radio-set {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .radio-btn {
+            flex: 1;
+            min-width: 70px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .radio-btn:hover {
+            border-color: var(--text-muted);
+        }
+
+        .radio-btn.active {
+            background-color: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Persistent Sticky Sidebar Output */
+        .sidebar {
+            position: sticky;
+            top: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: fit-content;
+        }
+
+        .output-panel {
+            background: linear-gradient(180deg, var(--bg-card) 0%, #17171E 100%);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .output-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .engine-badge {
+            background-color: #24242D;
+            color: var(--accent);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(0, 255, 135, 0.2);
+        }
+
+        .display-box {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            min-height: 120px;
+            max-height: 240px;
+            overflow-y: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            color: #E1E1E6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-sizing: border-box;
+        }
+
+        .action-btn {
+            width: 100%;
+            background-color: var(--accent);
+            color: #000;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .action-btn:active {
+            transform: scale(0.99);
+        }
+
+        /* Fixed Monetization Containers */
+        .ad-placeholder {
+            background-color: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+            box-sizing: border-box;
+        }
+
+        .ad-placeholder span {
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout-container">
+    <header>
+        <h1>OmniPrompt Engine</h1>
+        <p class="tagline">Production-grade prompt generator for Midjourney, DALL-E, and 3D rendering models.</p>
+    </header>
+
+    <main class="main-builder">
+        <section class="card">
+            <div class="card-title"><span>01</span> Core Subject Concept</div>
+            <textarea id="core-subject" placeholder="Describe the foundational image asset or scene structure..." oninput="generateOutput()"></textarea>
+        </section>
+
+        <section class="card">
+            <div class="card-title"><span>02</span> Engine Configuration</div>
+            
+            <div class="control-group">
+                <label class="control-label">Target Engine Model</label>
+                <div class="radio-set" id="engine-select">
+                    <div class="radio-btn active" onclick="setEngine('midjourney', this)">Midjourney v6</div>
+                    <div class="radio-btn" onclick="setEngine('dalle', this)">DALL-E 3</div>
+                    <div class="radio-btn" onclick="setEngine('diffusion', this)">Stable Diffusion</div>
+                </div>
+            </div>
+
+            <div class="control-group" id="aspect-ratio-group">
+                <label class="control-label">Aspect Ratio</label>
+                <div class="radio-set">
+                    <div class="radio-btn active" onclick="setParam('ratio', '', this)">1:1 Standard</div>
+                    <div class="radio-btn" onclick="setParam('ratio', '16:9', this)">16:9 Landscape</div>
+                    <div class="radio-btn" onclick="setParam('ratio', '9:16', this)">9:16 Vertical</div>
+                    <div class="radio-btn" onclick="setParam('ratio', '4:3', this)">4:3 Practical</div>
+                </div>
+            </div>
+
+            <div class="control-group" id="stylize-group">
+                <label class="control-label">Stylize Intensity</label>
+                <div class="radio-set">
+                    <div class="radio-btn active" onclick="setParam('stylize', '', this)">Default</div>
+                    <div class="radio-btn" onclick="setParam('stylize', '50', this)">Low (50)</div>
+                    <div class="radio-btn" onclick="setParam('stylize', '250', this)">High (250)</div>
+                    <div class="radio-btn" onclick="setParam('stylize', '750', this)">Max (750)</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-title"><span>03</span> Environment & Asset Modifiers</div>
+            
+            <div class="control-group">
+                <label class="control-label">Rendering Engine Style & Fidelity</label>
+                <div class="chip-grid" id="render-modifiers">
+                    <div class="chip" onclick="toggleModifier('Octane Render', this)">Octane Render</div>
+                    <div class="chip" onclick="toggleModifier('Unreal Engine 5 Engine Style', this)">UE5 Aesthetic</div>
+                    <div class="chip" onclick="toggleModifier('V-Ray Rendering Style', this)">V-Ray Precision</div>
+                    <div class="chip" onclick="toggleModifier('3D Spline Asset Style', this)">Spline 3D</div>
+                    <div class="chip" onclick="toggleModifier('Volumetric Wireframe Mesh', this)">Wireframe</div>
+                    <div class="chip" onclick="toggleModifier('High-Fidelity Texture Mapping', this)">Texture Map</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Illumination Framework</label>
+                <div class="chip-grid" id="lighting-modifiers">
+                    <div class="chip" onclick="toggleModifier('Volumetric Rays', this)">Volumetric</div>
+                    <div class="chip" onclick="toggleModifier('Biomorphic Neon Luminescence', this)">Neon Glow</div>
+                    <div class="chip" onclick="toggleModifier('High-Contrast Chiaroscuro', this)">Chiaroscuro</div>
+                    <div class="chip" onclick="toggleModifier('Cinematic Studio Backlighting', this)">Studio Light</div>
+                    <div class="chip" onclick="toggleModifier('Split-Tone Color Profile', this)">Split-Tone</div>
+                    <div class="chip" onclick="toggleModifier('Global Ambient Occlusion', this)">Ambient Occ.</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Atmospheric Composition</label>
+                <div class="chip-grid" id="atmosphere-modifiers">
+                    <div class="chip" onclick="toggleModifier('Cyberpunk Industrialism', this)">Cyberpunk</div>
+                    <div class="chip" onclick="toggleModifier('Hyperrealistic Cinematic Frame', this)">Photorealism</div>
+                    <div class="chip" onclick="toggleModifier('Patiently Dangerous Atmosphere', this)">Patient Danger</div>
+                    <div class="chip" onclick="toggleModifier('Kinetic Architecture Overlay', this)">Kinetic Flow</div>
+                    <div class="chip" onclick="toggleModifier('Monochromatic Brutalism', this)">Brutalist</div>
+                    <div class="chip" onclick="toggleModifier('Holographic Interface HUD Elements', this)">Holographic</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <aside class="sidebar">
+        <div class="output-panel">
+            <div class="output-header">
+                <span class="output-title">Engine Terminal</span>
+                <span class="engine-badge" id="active-model-display">MIDJOURNEY v6</span>
+            </div>
+            <div class="display-box" id="output-display">Enter a concept to compile system prompt strings...</div>
+            <button class="action-btn" onclick="copyPrompt()">Copy Output String</button>
+        </div>
+
+        <div class="ad-placeholder">
+            <div>
+                <span>Monetization Zone</span>
+                <p style="margin: 0.5rem 0 0 0; font-size: 0.75rem;">Premium Sponsor / Ad Exchange Placement</p>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<script>
+    // State Infrastructure
+    let currentEngine = 'midjourney';
+    let activeModifiers = new Set();
+    let parameters = {
+        ratio: '',
+        stylize: ''
+    };
+
+    function setEngine(engine, element) {
+        currentEngine = engine;
+        
+        // Update selection UI
+        const buttons = document.querySelectorAll('#engine-select .radio-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+        
+        // Update display text
+        document.getElementById('active-model-display').innerText = engine.toUpperCase() + (engine === 'midjourney' ? ' v6' : engine === 'dalle' ? ' 3' : '');
+
+        // Conditional visibility logic for engine-specific arguments
+        const ratioGroup = document.getElementById('aspect-ratio-group');
+        const stylizeGroup = document.getElementById('stylize-group');
+        
+        if (engine === 'midjourney') {
+            ratioGroup.style.display = 'block';
+            stylizeGroup.style.display = 'block';
+        } else {
+            ratioGroup.style.display = 'none';
+            stylizeGroup.style.display = 'none';
+        }
+
+        generateOutput();
+    }
+
+    function setParam(param, value, element) {
+        parameters[param] = value;
+        
+        // Update selection UI across target parent container
+        const siblings = element.parentNode.querySelectorAll('.radio-btn');
+        siblings.forEach(sib => sib.classList.remove('active'));
+        element.classList.add('active');
+
+        generateOutput();
+    }
+
+    function toggleModifier(modifier, element) {
+        element.classList.toggle('active');
+        if (activeModifiers.has(modifier)) {
+            activeModifiers.delete(modifier);
+        } else {
+            activeModifiers.add(modifier);
+        }
+        generateOutput();
+    }
+
+    function generateOutput() {
+        const subject = document.getElementById('core-subject').value.trim();
+        const modsArray = Array.from(activeModifiers);
+        const display = document.getElementById('output-display');
+
+        if (!subject && modsArray.length === 0) {
+            display.innerText = "Enter a concept to compile system prompt strings...";
+            return;
+        }
+
+        let compiledPrompt = subject;
+
+        // Formulate core string components based on target system rules
+        if (modsArray.length > 0) {
+            compiledPrompt += (compiledPrompt ? ", " : "") + modsArray.join(", ");
+        }
+
+        // Apply specialized backend generation arguments depending on target engine selection
+        if (currentEngine === 'midjourney') {
+            if (parameters.ratio) {
+                compiledPrompt += ` --ar ${parameters.ratio}`;
+            }
+            if (parameters.stylize) {
+                compiledPrompt += ` --stylize ${parameters.stylize}`;
+            }
+            // Enforce default high fidelity execution flag
+            compiledPrompt += ` --v 6.0`;
+        } else if (currentEngine === 'dalle') {
+            if (compiledPrompt) {
+                compiledPrompt = `An ultra-detailed, high-fidelity execution of: ${compiledPrompt}`;
+            }
+        } else if (currentEngine === 'diffusion') {
+            if (compiledPrompt) {
+                compiledPrompt += `, highly detailed, masterwork, 8k resolution`;
+            }
+        }
+
+        display.innerText = compiledPrompt;
+    }
+
+    function copyPrompt() {
+        const display = document.getElementById('output-display');
+        const text = display.innerText;
+
+        if (text === "Enter a concept to compile system prompt strings...") {
+            return;
+        }
+
+        navigator.clipboard.writeText(text).then(() => {
+            const copyBtn = document.querySelector('.action-btn');
+            const originalText = copyBtn.innerText;
+            copyBtn.innerText = "Copied to Clipboard!";
+            copyBtn.style.backgroundColor = "#FFFFFF";
+            
+            setTimeout(() => {
+                copyBtn.innerText = originalText;
+                copyBtn.style.backgroundColor = "var(--accent)";
+            }, 1200);
+        }).catch(err => {
+            console.error('Terminal error executing system clipboard write:', err);
+        });
+    }
+</script>
+
+</body>
+  </html>
+  
